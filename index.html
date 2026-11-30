@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Identity Studio</title>
+<meta name="description" content="Create a fictional social media profile, try different audiences, and reflect on how language, images, and symbols build identity.">
+<style id="appcss">
+:root{
+  --paper:#f5f0e8; --card:#fffdf9; --ink:#1f1d2b; --soft:#625d70; --line:#ddd5c7;
+  --coral:#d9482b; --teal:#176b6b; --focus:#2b59c3;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 12px;z-index:50}
+.skip:focus{left:8px}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;margin:0}
+h2{font-size:1.7rem;margin-bottom:.35rem}
+h3{font-size:1.1rem}
+p{margin:.3rem 0 .9rem}
+.hint{color:var(--soft);font-size:.9rem}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(14px,3vw,32px);border-bottom:1px solid var(--line);background:var(--card)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:1.25rem}
+.logo{width:34px;height:34px;border-radius:50%;background:conic-gradient(var(--coral) 0 50%,var(--teal) 0);display:inline-block;position:relative}
+.logo::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--card)}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.privacy{font-size:.85rem;color:var(--teal);font-weight:600;background:#e4f0ee;padding:4px 10px;border-radius:99px}
+.btn{border:1.5px solid var(--ink);background:transparent;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn:hover{background:#ece4d6}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:#38354b}
+.btn.accent{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.accent:hover{background:#bf3a20}
+.btn.small{padding:5px 10px;font-size:.88rem}
+.btn.danger{border-color:#a12a2a;color:#a12a2a}
+
+/* stepper */
+.stepper{padding:14px clamp(14px,3vw,32px) 0}
+.stepper ol{list-style:none;margin:0;padding:0;display:flex;gap:8px;overflow-x:auto}
+.stepper button{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px 8px 8px;border-radius:99px;cursor:pointer;white-space:nowrap;font-weight:600}
+.stepper .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:.85rem}
+.stepper button[aria-current="step"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.stepper button[aria-current="step"] .n{background:var(--coral);color:#fff}
+
+/* layout */
+.mobile-tabs{display:none}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:28px;padding:20px clamp(14px,3vw,32px) 60px;max-width:1280px;margin:0 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px)}
+.stage{position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:18px;background:
+  radial-gradient(circle,#d9d0bf 1px,transparent 1.5px) 0 0/16px 16px,#ece5d7;border:1px solid var(--line)}
+.stage-label{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:700}
+.lens{width:100%;max-width:406px;background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:.92rem}
+.lens b{color:#ffd9b0}
+.phone{width:406px;max-width:100%;background:#111;border-radius:34px;padding:8px;box-shadow:0 18px 40px rgba(40,30,10,.25)}
+.screen{border-radius:27px;overflow:auto;max-height:calc(100vh - 190px);background:#fff;scrollbar-width:thin}
+.screen #profile{margin:0 auto}
+
+/* form bits */
+fieldset{border:0;margin:0 0 20px;padding:0}
+legend{font-weight:700;padding:0;margin-bottom:6px}
+label{display:block;font-weight:600;margin-bottom:4px}
+.field{margin-bottom:16px}
+input[type=text],select,textarea{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px}
+textarea{min-height:84px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.count{float:right;font-weight:400;font-size:.82rem;color:var(--soft)}
+.callout{background:#fbeede;border-left:5px solid var(--coral);padding:10px 14px;border-radius:8px;margin:12px 0 18px;font-size:.93rem}
+.callout.teal{background:#e4f0ee;border-color:var(--teal)}
+
+/* platform cards */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}
+.pcard{position:relative;border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.pcard .em{font-size:2rem}
+.pcard b{font-family:var(--serif);font-size:1.15rem}
+.pcard small{color:var(--soft)}
+.pcard[aria-checked="true"]{border-color:var(--coral);background:#fff6f1;box-shadow:0 0 0 3px #f6c9bb}
+.pcard[aria-checked="true"]::after{content:"✓ Selected";position:absolute;top:10px;right:12px;font-size:.78rem;font-weight:700;color:var(--coral)}
+
+/* chips input */
+.chipbox{display:flex;flex-wrap:wrap;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 8px}
+.chipbox:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.chipbox input{border:0;outline:0;flex:1;min-width:120px;padding:4px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#ece4d6;border-radius:99px;padding:3px 6px 3px 12px;font-size:.92rem}
+.chip button{border:0;background:#cfc4ae;border-radius:50%;width:20px;height:20px;line-height:1;cursor:pointer;font-size:.8rem}
+
+/* swatches */
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:38px;height:38px;border-radius:10px;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer;display:grid;place-items:center;font-size:1.1rem;padding:0;background:#eee}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.emojis{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.emojis button{border:1px solid var(--line);background:#fff;border-radius:8px;font-size:1.25rem;width:38px;height:38px;cursor:pointer;padding:0}
+.emojis button:hover{background:#f0e8d8}
+.postbox{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;background:#fff}
+.postbox h3{margin-bottom:8px}
+.postbox .row{grid-template-columns:110px 1fr}
+.emo-in{font-size:1.5rem!important;text-align:center}
+
+/* tabs & reflection */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600}
+.tabs button[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.tabpanel ul{padding-left:1.2rem;margin:.3rem 0 .8rem}
+.qcard{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#fff}
+.qcard label{font-weight:700}
+.qcard .tagline{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.signals{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:10px 0 20px}
+.signal{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.signal b{display:block;font-size:1.5rem;font-family:var(--serif)}
+.signal span{font-size:.85rem;color:var(--soft)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
+.actions .btn{padding:14px;text-align:left}
+.actions small{display:block;font-weight:400;opacity:.85}
+.status{min-height:1.4em;color:var(--teal);font-weight:600}
+ol.how{padding-left:1.2rem}
+
+dialog{border:0;border-radius:18px;max-width:560px;width:calc(100% - 28px);padding:26px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(20,15,10,.5)}
+
+/* ===== profile preview (self-contained: also used for PNG export) ===== */
+#profile{width:390px;background:#fff;color:#1c1e21;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Color Emoji",sans-serif;overflow:hidden}
+#profile *{box-sizing:border-box}
+#profile .muted{color:#8a8d91;font-style:italic}
+#profile .tag{color:var(--accent);font-weight:600}
+#profile .av{border-radius:50%;display:grid;place-items:center;overflow:hidden;flex:none}
+#profile .av img{width:100%;height:100%;object-fit:cover;display:block}
+#profile .tile{aspect-ratio:1/1;display:grid;place-items:center;font-size:96px;line-height:1;overflow:hidden;position:relative}
+#profile .tile svg,#profile .tilesm svg{width:100%;height:100%;display:block}
+#profile .tile img,#profile .tilesm img{width:100%;height:100%;object-fit:cover;display:block}
+#profile .tilesm{width:64px;height:64px;border-radius:8px;display:grid;place-items:center;font-size:32px;flex:none;overflow:hidden}
+#profile .cover{background-size:cover;background-position:center}
+#profile .pillrow{display:flex;flex-wrap:wrap;gap:6px}
+#profile .pill{background:#eceef1;border-radius:99px;padding:2px 10px;font-size:12px}
+#profile .empty{padding:36px 20px;text-align:center}
+#profile .actionrow{display:flex;gap:18px;color:#65676b;font-size:13px;padding-top:8px}
+/* snapshot */
+#profile .snap-top{display:flex;justify-content:space-between;padding:12px 16px;font-weight:700;border-bottom:1px solid #efefef}
+#profile .snap-head{display:flex;gap:18px;align-items:center;padding:16px 16px 10px}
+#profile .snap-head .av{width:86px;height:86px;font-size:44px;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--accent)}
+#profile .snap-stats{display:flex;flex:1;justify-content:space-around;text-align:center;font-size:12px}
+#profile .snap-stats b{display:block;font-size:17px}
+#profile .snap-info{padding:0 16px 10px}
+#profile .snap-hl{display:flex;gap:14px;padding:6px 16px 14px;overflow:hidden}
+#profile .snap-hl .h{width:62px;text-align:center;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#profile .snap-hl .h i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:2px solid var(--accent);background:#fafafa;font-style:normal;font-size:24px;margin-bottom:4px}
+#profile .snap-post{border-top:1px solid #efefef}
+#profile .snap-post header{display:flex;align-items:center;gap:8px;padding:8px 12px;font-weight:600}
+#profile .snap-post .av{width:30px;height:30px;font-size:16px}
+#profile .snap-post .cap{padding:8px 12px 14px}
+/* linkwork */
+#profile .lw{background:#f3f2ef;padding-bottom:12px}
+#profile .lw-card{background:#fff;margin-top:8px;padding:14px 16px}
+#profile .lw-top{background:#fff;padding-bottom:14px}
+#profile .lw-top .cover{height:92px}
+#profile .lw-top .av{width:92px;height:92px;font-size:46px;margin:-46px 0 0 16px;border:4px solid #fff}
+#profile .lw-top .in{padding:8px 16px 0}
+#profile .lw h1{font-size:20px;margin:0;font-family:inherit}
+#profile .lw h4{margin:0 0 6px;font-size:15px}
+#profile .lw .btnrow{display:flex;gap:8px;margin-top:10px}
+#profile .lw .b1{background:var(--accent);color:#fff;border-radius:99px;padding:5px 16px;font-weight:600;font-size:13px}
+#profile .lw .b2{border:1.5px solid var(--accent);color:var(--accent);border-radius:99px;padding:4px 16px;font-weight:600;font-size:13px}
+#profile .lw-post{display:flex;gap:10px;padding:10px 0;border-top:1px solid #eee}
+/* gather */
+#profile .ga{background:#eef0f3;padding-bottom:12px}
+#profile .ga-top{background:#fff;padding-bottom:12px}
+#profile .ga-top .cover{height:130px}
+#profile .ga-top .av{width:104px;height:104px;font-size:52px;margin:-56px 0 0 16px;border:4px solid #fff}
+#profile .ga-top .in{padding:6px 16px 0}
+#profile .ga h1{font-size:23px;margin:0;font-family:inherit}
+#profile .ga-card{background:#fff;margin-top:8px;padding:14px 16px;border-radius:10px;margin-inline:8px}
+#profile .ga-card h4{margin:0 0 8px;font-size:16px}
+#profile .ga-card .line{margin:4px 0}
+#profile .ga-post header{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+#profile .ga-post .av{width:38px;height:38px;font-size:20px}
+#profile .reactions{border-top:1px solid #e4e6eb;margin-top:10px;display:flex;justify-content:space-around;padding-top:8px;color:#65676b;font-weight:600;font-size:13px}
+/* brief */
+#profile .br-top .cover{height:110px}
+#profile .br-top .av{width:84px;height:84px;font-size:42px;margin:-42px 0 0 14px;border:4px solid #fff}
+#profile .br-top .in{padding:6px 16px 12px}
+#profile .br h1{font-size:20px;margin:0;font-family:inherit}
+#profile .br .un{color:#657786}
+#profile .br-post{display:flex;gap:10px;padding:12px 16px;border-top:1px solid #e6ecf0}
+#profile .br-post .av{width:42px;height:42px;font-size:22px}
+#profile .br-post .pin{font-size:12px;color:#657786;margin-bottom:2px}
+#profile .br-post .tile{margin-top:8px;border-radius:14px;font-size:70px;aspect-ratio:16/9}
+
+/* persona lab */
+.lab{border:1.5px solid var(--line);border-radius:16px;background:#fff;padding:0;margin:0 0 22px}
+.lab>summary{cursor:pointer;padding:14px 18px;font-weight:700;font-family:var(--serif);font-size:1.15rem;list-style:none}
+.lab>summary::-webkit-details-marker{display:none}
+.lab>summary::after{content:"▾";float:right;color:var(--soft)}
+.lab[open]>summary::after{content:"▴"}
+.lab-in{padding:0 18px 18px}
+.archgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 14px;max-height:300px;overflow:auto;padding:2px}
+.arch{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;font-size:.88rem}
+.arch .ic{font-size:1.5rem;line-height:1}
+.arch b{font-size:.9rem;line-height:1.2}
+.arch small{color:var(--soft);font-size:.74rem;line-height:1.25}
+.arch[aria-checked="true"]{border-color:var(--coral);background:#fff6f1;box-shadow:0 0 0 3px #f6c9bb}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.labbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0 10px}
+.dossier{border:1.5px solid var(--teal);border-radius:14px;padding:14px 16px;background:#f3faf8;margin-top:12px}
+.dossier header{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.dossier .dav{font-size:2rem;width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;border:1.5px solid var(--line)}
+.dossier h4{margin:12px 0 4px;font-family:var(--serif);font-size:1rem}
+.dossier dl{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;margin:8px 0}
+.dossier dt{font-weight:700;font-size:.88rem}
+.dossier dd{margin:0}
+.dossier ul{margin:.2rem 0 .4rem;padding-left:1.2rem}
+.dossier table{width:100%;border-collapse:collapse;font-size:.9rem}
+.dossier td,.dossier th{border-top:1px solid #cfe3de;padding:4px 6px;text-align:left;vertical-align:top}
+.dossier .tagchip{display:inline-block;background:#fff;border:1px solid #b9d6cf;border-radius:99px;padding:1px 10px;margin:0 4px 4px 0;font-size:.85rem}
+.postimg{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+.thumb{width:112px;height:112px;border-radius:12px;overflow:hidden;flex:none;border:1px solid var(--line);display:grid;place-items:center;font-size:3rem}
+.thumb svg{width:100%;height:100%;display:block}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.busy,.tile.busy{position:relative}
+.thumb.busy::after{content:"Making photo…";position:absolute;inset:auto 0 0 0;background:rgba(0,0,0,.6);color:#fff;font-size:.72rem;text-align:center;padding:3px}
+.more{border:1.5px solid var(--line);border-radius:12px;background:#fff;margin:0 0 18px}
+.more>summary{cursor:pointer;padding:10px 14px;font-weight:600}
+.more>.more-in{padding:0 14px 14px}
+.more.small{margin:10px 0}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.aitag{font-size:.78rem;color:var(--muted,#555);text-align:center;margin:8px 0 0}
+.aipriv{font-size:.85rem}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.two2{grid-template-columns:1fr}}
+.pctl{flex:1;min-width:0}
+.pctl .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pctl label{font-size:.85rem;margin-bottom:2px}
+.ideatag{font-family:var(--sans);font-size:.75rem;font-weight:600;background:#e4f0ee;color:var(--teal);padding:2px 9px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.ideatag:empty{display:none}
+.ideabar{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:10px}
+.ideabar .field{flex:1;min-width:180px;margin:0}
+.genmsg{color:var(--teal);font-weight:600;min-height:1.3em}
+
+/* print worksheet */
+#printArea{display:none}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  body{background:#fff}
+  .pr-grid{display:grid;grid-template-columns:390px 1fr;gap:24px;align-items:start}
+  .pr-q{break-inside:avoid;margin-bottom:10px;font-size:11pt}
+  .pr-q b{display:block}
+  #printArea h1{font-size:20pt}
+}
+
+/* responsive */
+@media (max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .panel{min-width:0}
+  input[type=file]{max-width:100%}
+  .mobile-tabs{display:flex;gap:8px;padding:12px clamp(14px,3vw,32px) 0}
+  .mobile-tabs button{flex:1;border:1.5px solid var(--ink);background:#fff;border-radius:10px;padding:8px;font-weight:700}
+  .mobile-tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .stage{position:static;display:none}
+  body.show-preview .stage{display:flex}
+  body.show-preview #editor{display:none}
+  .screen{max-height:none}
+  .phone{width:100%;max-width:406px}
+}
+.logo{flex:none}
+.brand{white-space:nowrap}
+@media (max-width:560px){
+  .brand{font-size:1.05rem}
+  .privacy{font-size:.75rem}
+  .top{flex-wrap:wrap}
+  .cards,.actions,.row,.row3{grid-template-columns:1fr}
+  .postbox .row{grid-template-columns:1fr}
+  .dossier dl{grid-template-columns:1fr}
+  .postimg{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span> Digital Identity Studio</div>
+  <div class="top-right">
+    <span class="privacy" id="privTop">🔒 Private: no accounts, no tracking</span>
+    <button class="btn small" id="btnAbout" type="button">About / Help</button>
+  </div>
+</header>
+
+<nav class="stepper" aria-label="Steps">
+  <ol id="stepper"></ol>
+</nav>
+
+<div class="mobile-tabs" role="group" aria-label="Show">
+  <button type="button" id="tabEdit" aria-pressed="true">✏️ Edit</button>
+  <button type="button" id="tabView" aria-pressed="false">👀 Preview</button>
+</div>
+
+<main id="main" class="layout">
+  <div id="editor" class="panel">
+
+    <!-- STEP 1 -->
+    <section class="step" data-step="0" aria-labelledby="h0">
+      <h2 id="h0">1. Choose a platform</h2>
+      <p>You will create a <b>fictional</b> online profile. First, choose the type of platform. Each platform asks you to present yourself in a different way.</p>
+      <div class="callout teal">These are <b>platform-inspired</b> designs, not the real apps. Your profile is an imaginary person, so you can experiment freely.</div>
+      <div class="cards" id="platformCards" role="radiogroup" aria-label="Platform"></div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step" data-step="1" hidden aria-labelledby="h1">
+      <h2 id="h1">2. Invent a person</h2>
+      <p>Create a character. Please do <b>not</b> use your real name, photo, or private information.</p>
+      <div class="callout">Write in <b>any language</b> you like. Mix languages if your character would. This tool never translates or corrects your words.</div>
+
+      <details class="lab" id="lab" open>
+        <summary>✨ Persona Lab: generate a fictional persona</summary>
+        <div class="lab-in">
+          <p class="hint">Pick a <b>voice</b>, a <b>background</b>, and (if you like) a <b>gender</b>. The Lab invents a fictional adult with a realistic profile, a photo, and three posts written the way such people often write. You can change anything afterwards.</p>
+          <p style="margin:6px 0"><b>1. Voice</b></p>
+          <div class="archgrid" id="archGrid" role="radiogroup" aria-label="Type of online voice"></div>
+          <div class="two2" style="margin-top:12px">
+            <div class="field"><label for="regionSel">2. Cultural background / region</label><select id="regionSel"></select></div>
+            <div class="field"><label for="genderSel">3. Gender (for the photo)</label><select id="genderSel"><option value="any">Any</option><option value="woman">Woman</option><option value="man">Man</option></select></div>
+          </div>
+          <div class="field"><label for="lang1">4. Language of the captions</label><select id="lang1"></select><p class="hint" style="margin:4px 0 0">“Automatic” follows the background: for example Korean + English for a Korean persona.</p></div>
+          <label class="chk"><input type="checkbox" id="aiPhotos" checked> 📷 Make AI photos of this fictional person and their posts</label>
+          <p class="hint aipriv" id="aiNote"></p>
+          <details class="more small"><summary>More options</summary><div class="more-in">
+            <div class="row3" style="margin-top:8px">
+              <div class="field"><label for="lang2">Second extra language</label><select id="lang2"></select></div>
+              <div class="field"><label for="mixLvl">Language mixing</label><select id="mixLvl"><option value="auto">Automatic</option><option value="0">None (English only)</option><option value="1">A little</option><option value="2">A lot</option><option value="3">Everywhere</option></select></div>
+            </div>
+            <label class="chk"><input type="checkbox" id="matchPlat" checked> Switch the platform to match this voice</label>
+          </div></details>
+          <div class="labbtns"><button class="btn accent" type="button" id="btnGen">🎲 Generate persona</button><button class="btn" type="button" id="btnClearPersona">Clear persona</button><span class="genmsg" id="genMsg" role="status" aria-live="polite"></span></div>
+          <div class="callout teal">These are <b>fictional types of voices</b>, not real people. No real names, photos, or quotes are used. Posts follow common <i>patterns</i> of how such people write, but real people are all different: treat them as hypotheses, not facts about a culture.</div>
+          <div id="dossier"></div>
+        </div>
+      </details>
+
+      <div class="row">
+        <div class="field"><label for="name">Display name</label><input type="text" id="name" data-bind="name" autocomplete="off" spellcheck="false" placeholder="e.g. Mika Moon"></div>
+        <div class="field"><label for="username">Username</label><input type="text" id="username" data-bind="username" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="e.g. mika.makes"></div>
+      </div>
+      <div class="field"><label for="bio">Short bio <span class="count" id="bioCount"></span></label>
+        <textarea id="bio" data-bind="bio" spellcheck="false" autocorrect="off" maxlength="220" placeholder="Who is this person? What do they want people to know?"></textarea></div>
+      <div class="field"><label for="location">Place (imaginary or real city)</label><input type="text" id="location" data-bind="location" autocomplete="off" spellcheck="false" placeholder="e.g. Tucson, AZ"></div>
+
+      <div class="field"><label for="langIn">Languages this person uses</label>
+        <div class="chipbox" id="langBox"></div><p class="hint">Type a language and press Enter.</p></div>
+      <div class="field"><label for="intIn">Interests</label>
+        <div class="chipbox" id="intBox"></div><p class="hint">Type an interest and press Enter.</p></div>
+
+      <div class="row">
+        <div class="field"><label for="purpose">Why does this person use the platform?</label>
+          <select id="purpose" data-bind="purpose"><option value="">Choose…</option><option>To make new friends</option><option>To find a job or internship</option><option>To share a hobby</option><option>To join a community</option><option>To share news and opinions</option><option>To keep in touch with family</option></select></div>
+        <div class="field"><label for="audience">Who is the main audience?</label>
+          <select id="audience" data-bind="audience"><option value="">Choose…</option><option>Close friends</option><option>Classmates</option><option>Professors</option><option>Possible employers</option><option>People online I don’t know</option><option>A fan community</option></select></div>
+      </div>
+      <div class="callout teal">Think about this: the character should be your own creation, not a stereotype of a country or culture.</div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step" data-step="2" hidden aria-labelledby="h2">
+      <h2 id="h2">3. Design the profile</h2>
+      <p>Choose pictures, colors, and posts. Watch the preview change.</p>
+
+      <details class="more" id="designMore"><summary>🎨 Profile picture, colors and cover</summary><div class="more-in">
+      <fieldset class="field">
+        <legend>Profile picture</legend>
+        <label for="avEmoji" style="font-weight:400">Type or paste one emoji or letter, or choose below:</label>
+        <input type="text" id="avEmoji" class="emo-in" data-bind="avatarEmoji" maxlength="8" style="width:90px" autocomplete="off">
+        <div class="emojis" id="avPalette" aria-label="Emoji choices"></div>
+        <p style="margin:12px 0 4px"><b>Background color</b></p>
+        <div class="swatches" id="avBgSw"></div>
+        <p style="margin:12px 0 4px"><b>Or upload a picture</b> <span class="hint">(it stays on your device; use an image of an object or drawing, not a real person)</span></p>
+        <input type="file" id="avFile" accept="image/*" aria-label="Upload a profile picture">
+        <button class="btn small" id="avClear" type="button" hidden>Remove picture</button>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Theme color</legend>
+        <div class="swatches" id="themeSw"></div>
+      </fieldset>
+
+      <fieldset class="field" id="coverField">
+        <legend>Cover / background</legend>
+        <div class="swatches" id="coverSw"></div>
+        <p style="margin:12px 0 4px"><b>Or upload a cover image</b></p>
+        <input type="file" id="coverFile" accept="image/*" aria-label="Upload a cover image">
+        <button class="btn small" id="coverClear" type="button" hidden>Remove cover</button>
+      </fieldset>
+      </div></details>
+
+      <!-- platform extras -->
+      <fieldset class="field" data-extra="snapshot">
+        <legend>Highlights (Snapshot)</legend>
+        <div class="chipbox" id="hlBox"></div><p class="hint">Short labels, e.g. “Travel ✈️”, “Food”. Press Enter after each one (maximum 5).</p>
+      </fieldset>
+      <fieldset class="field" data-extra="linkwork">
+        <legend>Professional details (Linkwork)</legend>
+        <div class="field"><label for="headline">Headline</label><input type="text" id="headline" data-bind="headline" spellcheck="false" placeholder="e.g. Design student | Curious about user research"></div>
+        <div class="row">
+          <div class="field"><label for="jobTitle">Role or experience</label><input type="text" id="jobTitle" data-bind="jobTitle" spellcheck="false" placeholder="e.g. Library assistant"></div>
+          <div class="field"><label for="jobPlace">Where</label><input type="text" id="jobPlace" data-bind="jobPlace" spellcheck="false" placeholder="e.g. Campus Library"></div>
+        </div>
+        <label for="skIn">Skills</label><div class="chipbox" id="skBox"></div><p class="hint">Press Enter after each skill (maximum 8).</p>
+      </fieldset>
+      <fieldset class="field" data-extra="gather">
+        <legend>Communities (Gather)</legend>
+        <div class="chipbox" id="grBox"></div><p class="hint">Groups this person belongs to, e.g. “Plant Swap Club”. Press Enter after each one (maximum 5).</p>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Posts</legend>
+        <p class="hint" id="postHint">Write up to three posts, or pick a <b>post idea</b> and let the tool suggest a caption and an image. Use #hashtags, @mentions, emojis, and any languages.</p>
+        <div id="postEditors"></div>
+      </fieldset>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="step" data-step="3" hidden aria-labelledby="h3">
+      <h2 id="h3">4. Audience and reflection</h2>
+      <p>The same profile can mean different things to different people. Choose an audience. Look at the preview and write what that person might think.</p>
+
+      <details class="lab" id="dossierWrap4" hidden><summary>About this persona</summary><div class="lab-in"><div id="dossier4"></div></div></details>
+      <h3>A. Audience switch</h3>
+      <div class="tabs" role="tablist" aria-label="Audience" id="audTabs"></div>
+      <div id="audPanels"></div>
+
+      <h3 style="margin-top:26px">B. Your design choices</h3>
+      <p class="hint">Explain why you made these choices. Short answers are fine. You can write in any language, then translate your ideas into English for your blog article.</p>
+      <div id="designQs"></div>
+
+      <h3 style="margin-top:26px">C. The big picture</h3>
+      <div id="bigQs"></div>
+
+      <h3 style="margin-top:26px">D. Evidence from your profile</h3>
+      <p class="hint">These facts come from your profile. Use them as <b>evidence</b> in your writing. The tool counts; you interpret.</p>
+      <div class="signals" id="signals"></div>
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="step" data-step="4" hidden aria-labelledby="h4">
+      <h2 id="h4">5. Export and write</h2>
+      <p>Save your profile. You will use it as the main <b>artifact</b> for your analytical writing.</p>
+      <div class="actions">
+        <button class="btn primary" type="button" id="btnPng">⬇ Download profile as image (PNG)<small>For your blog article or slides</small></button>
+        <button class="btn primary" type="button" id="btnPdf">🖨 Save profile + notes as PDF<small>Opens the print window. Choose “Save as PDF”.</small></button>
+        <button class="btn" type="button" id="btnSave">💾 Save my work (file)<small>Continue later on any device</small></button>
+        <button class="btn" type="button" id="btnLoad">📂 Open saved work<small>Choose a file you saved before</small></button>
+      </div>
+      <input type="file" id="loadFile" accept="application/json,.json" hidden>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <h3>Next: write your analysis</h3>
+      <ol class="how">
+        <li>Look at your profile and your evidence list (Step 4, part D).</li>
+        <li>Choose <b>two or three</b> design choices. Explain what each one communicates and to whom.</li>
+        <li>Use at least one piece of multimodal evidence for every point (a word, an image, an emoji, a hashtag, a color).</li>
+        <li>Add one idea about how a different audience might read your profile differently.</li>
+      </ol>
+
+      <div class="callout">Using a shared computer? Press <b>Start over</b> before you leave. This deletes your work from this browser.</div>
+      <button class="btn danger small" type="button" id="btnReset">Start over (delete my work here)</button>
+    </section>
+
+    <div class="nav">
+      <button class="btn" type="button" id="btnBack">← Back</button>
+      <button class="btn accent" type="button" id="btnNext">Next →</button>
+    </div>
+  </div>
+
+  <aside class="stage" id="stage" aria-label="Live profile preview">
+    <div class="stage-label">Live preview</div>
+    <div class="lens" id="lens" hidden></div>
+    <div class="phone"><div class="screen" id="screen"><div id="profile"></div></div></div>
+    <p class="aitag" id="aiTag" hidden>📷 Photos on this profile are AI-generated. They show fictional people who do not exist.</p>
+  </aside>
+</main>
+
+<dialog id="about" aria-labelledby="aboutH">
+  <h2 id="aboutH">About Digital Identity Studio</h2>
+  <p>Create a <b>fictional</b> social media profile, then explore how words, languages, images, emojis, hashtags, and design work together to present an identity.</p>
+  <p><b>Privacy.</b> There are no accounts, no tracking, and no public gallery. Your work is stored only in this browser, and you can save it as a file. Anything you type or upload stays on your device. <b>AI photos</b> are optional: when they are on, a short description made from menu choices only (for example “Korean woman, fitness trainer, in a modern gym”) is sent to a free image service, which can see your internet address. Turn the option off to keep everything on your device.</p>
+  <p><b>Language.</b> The tool does not translate or correct anything you write.</p>
+  <p class="hint">Platform designs are original and only inspired by familiar apps. Illustrations are drawn by the tool. AI photos, when used, show invented adults who do not exist. Personas are fictional types of online voices, not real people.</p>
+  <form method="dialog"><button class="btn primary">Close</button></form>
+</dialog>
+
+<div id="printArea" aria-hidden="true"></div>
+
+<script src="config.js"></script>
+<script src="scenes.js"></script>
+<script src="data.js"></script>
+<script src="images.js"></script>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const STORE='digital-identity-studio-v1';
+
+/* ---------- data ---------- */
+const PLATFORMS=[
+  {id:'snapshot',name:'Snapshot',like:'Inspired by Instagram',focus:'Photos, captions, hashtags, highlights',em:'📸'},
+  {id:'linkwork',name:'Linkwork',like:'Inspired by LinkedIn',focus:'Career story, skills, professional language',em:'💼'},
+  {id:'gather',name:'Gather',like:'Inspired by Facebook',focus:'Communities, interests, personal updates',em:'👥'},
+  {id:'brief',name:'Brief',like:'Inspired by X (Twitter)',focus:'Short posts, a pinned post, hashtags',em:'💬'}
+];
+const THEMES=[['Coral','#d9482b'],['Teal','#177a7a'],['Indigo','#4747c9'],['Plum','#9b3d8f'],['Forest','#2f7d3b'],['Gold','#b87d00'],['Slate','#3d4a5c'],['Rose','#d6336c']];
+const COVERS=[['Sunset','linear-gradient(120deg,#ff9a62,#ff4f7b)'],['Ocean','linear-gradient(120deg,#2bb3c0,#2d4fa3)'],['Meadow','linear-gradient(120deg,#b6e388,#2f9e6b)'],['Dusk','linear-gradient(120deg,#7b5ea7,#252a5c)'],['Paper','repeating-linear-gradient(45deg,#f1e7d3 0 10px,#eadfc8 10px 20px)'],['Night','linear-gradient(120deg,#1b1b2f,#46467a)']];
+const AVBG=['#ffd9c2','#cfeee9','#d9d7ff','#f4d3ee','#d8efc8','#ffe9a8','#d5dbe4','#ffd0de'];
+const POSTBG=['linear-gradient(135deg,#ffd9c2,#ffb199)','linear-gradient(135deg,#cfeee9,#8fd3c7)','linear-gradient(135deg,#d9d7ff,#a9a5f5)','linear-gradient(135deg,#f4d3ee,#d996cc)','linear-gradient(135deg,#d8efc8,#9ed381)','linear-gradient(135deg,#ffe9a8,#ffc94d)','linear-gradient(135deg,#d5dbe4,#9aa7bb)','linear-gradient(135deg,#2b2b44,#555585)'];
+const EMOJIS=['🦊','🐱','🐼','🌱','🎧','📚','☕','🎨','🌙','⚡','🍜','🧿'];
+const AUDIENCES=[
+  {id:'friend',label:'A close friend',short:'a close friend',prompts:['Which words, emojis, or languages would a friend understand without explanation?','Is there anything that feels like an inside joke?','Does anything sound too formal or too serious for friends?']},
+  {id:'prof',label:'A university professor',short:'a university professor',prompts:['What looks careful and what looks casual?','Which choices make the person seem serious or prepared?','Is anything unclear, or hard to read, for someone outside this community?']},
+  {id:'emp',label:'A possible employer',short:'a possible employer',prompts:['Which details show skills or reliability?','Would any word, image, or hashtag raise questions?','Is the tone appropriate for work?']},
+  {id:'cult',label:'Someone from a different cultural background',short:'someone from a different cultural background',prompts:['Which emojis, colors, or phrases could mean something different to them?','Which of the languages can they read? What do they miss?','What might they misunderstand, and why?']}
+];
+const DESIGN_QS=[
+  ['dc_pic','Profile picture','What impression does this image create?'],
+  ['dc_bio','Biography','What information did you choose to share or hide?'],
+  ['dc_lang','Language','Why did you select these languages?'],
+  ['dc_hash','Hashtags and symbols','What communities are you trying to connect with?'],
+  ['dc_posts','Posts','What parts of your fictional identity do the posts show?']
+];
+const BIG_QS=[
+  ['bp_impr','What kind of impression does the profile create?'],
+  ['bp_modes','How do the visual and language choices work together?'],
+  ['bp_change','Which choice would you change for a different audience? Why?']
+];
+/* ---------- state ---------- */
+const fresh=()=>({
+  step:0,platform:'snapshot',name:'',username:'',bio:'',location:'',languages:[],interests:[],purpose:'',audience:'',
+  avatarEmoji:'🦊',avatarBg:0,avatarImg:'',theme:0,cover:0,coverImg:'',
+  highlights:[],headline:'',jobTitle:'',jobPlace:'',skills:[],groups:[],
+  posts:[{emoji:'📷',bg:0,caption:'',scene:'sunset',seed:11,filter:'natural',idea:'',photo:'',person:false},{emoji:'✨',bg:1,caption:'',scene:'coffee',seed:22,filter:'natural',idea:'',photo:'',person:false},{emoji:'🌿',bg:4,caption:'',scene:'plants',seed:33,filter:'natural',idea:'',photo:'',person:false}],notes:{},
+  persona:null,archId:'',avatarAI:false,lab:{l1:'auto',l2:'none',mix:'auto',match:true,region:'any',gender:'any',ai:true}
+});
+let state=fresh(), lens=0;
+function load(){try{const s=localStorage.getItem(STORE);if(s)state=merge(JSON.parse(s))}catch(e){}}
+function merge(o){const f=fresh();if(!o||typeof o!=='object')return f;for(const k of Object.keys(f)){if(k in o&&typeof o[k]===typeof f[k])f[k]=o[k]}
+  f.lab=Object.assign(fresh().lab,(o.lab&&typeof o.lab==='object')?o.lab:{});
+  f.posts=f.posts.map((p,i)=>Object.assign({},p,(o.posts&&o.posts[i])||{}));
+  for(const k of ['languages','interests','highlights','skills','groups'])if(!Array.isArray(f[k]))f[k]=[];
+  return f}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){}}
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rich=s=>esc(s).replace(/(?<![\p{L}\p{N}_&])(#[\p{L}\p{N}_]+)/gu,'<span class="tag">$1</span>').replace(/(?<![\p{L}\p{N}_&])(@[\p{L}\p{N}_.]+)/gu,'<span class="tag">$1</span>').replace(/\n/g,'<br>');
+const T=(s,ph)=>s&&s.trim()?`<span dir="auto">${rich(s)}</span>`:`<span class="muted">${esc(ph)}</span>`;
+const iconOf=l=>{const m=l.match(/\p{Extended_Pictographic}/u);return m?m[0]:([...l.trim()][0]||'•').toUpperCase()};
+const hlText=l=>l.replace(/\p{Extended_Pictographic}️?/gu,'').trim()||l;
+const cssvar=()=>`--accent:${THEMES[state.theme][1]}`;
+const coverStyle=()=>state.coverImg?`background-image:url(${state.coverImg})`:`background:${COVERS[state.cover][1]}`;
+const avatar=(cls='')=>state.avatarImg?`<div class="av ${cls}"><img src="${state.avatarImg}" alt="Profile picture"></div>`:`<div class="av ${cls}" style="background:${AVBG[state.avatarBg]}"><span dir="auto">${esc(state.avatarEmoji||'🙂')}</span></div>`;
+const sceneOn=p=>!!(p.photo||(p.scene&&p.scene!=='emoji'&&window.SCENES));
+const hasAI=()=>!!(state.avatarAI||state.posts.some(p=>p.photo));
+const ix=p=>state.posts.indexOf(p);
+const img=(p,i)=>p.photo?`<img src="${esc(p.photo)}" alt="AI-generated photo (fictional person or scene)">`:(sceneOn(p)?SCENES.render(p.scene,p.seed,p.filter,'p'+i):`<span>${esc(p.emoji)}</span>`);
+const tile=(p,i,extra='')=>`<div class="tile" style="${sceneOn(p)?'':'background:'+POSTBG[p.bg]+';'}${extra}">${img(p,i)}</div>`;
+const visPosts=()=>state.posts.filter(p=>p.caption.trim());
+const uname=()=>esc(state.username.trim()||'username');
+const dname=()=>state.name.trim()?`<span dir="auto">${esc(state.name)}</span>`:'<span class="muted">Your Name</span>';
+const pills=a=>a.length?`<div class="pillrow">${a.map(x=>`<span class="pill" dir="auto">${esc(x)}</span>`).join('')}</div>`:'';
+
+/* ---------- profile renderers ---------- */
+function renderProfile(){
+  const P=state.posts, vp=visPosts(), pf=state.platform;
+  let h='';
+  if(pf==='snapshot'){
+    h=`<div class="snap"><div class="snap-top"><span>‹</span><span>@${uname()}</span><span>⋯</span></div>
+    <div class="snap-head">${avatar()}<div class="snap-stats"><div><b>${vp.length}</b>posts</div><div><b>${state.languages.length}</b>languages</div><div><b>${state.interests.length}</b>interests</div></div></div>
+    <div class="snap-info"><b>${dname()}</b><div>${T(state.bio,'Your bio will appear here.')}</div>
+    ${state.location?`<div class="muted" style="font-style:normal">📍 <span dir="auto">${esc(state.location)}</span></div>`:''}
+    ${state.languages.length?`<div style="margin:6px 0">🗣 ${esc(state.languages.join(' · '))}</div>`:''}${pills(state.interests)}</div>
+    ${state.highlights.length?`<div class="snap-hl">${state.highlights.map(l=>`<div class="h"><i>${esc(iconOf(l))}</i><span dir="auto">${esc(hlText(l))}</span></div>`).join('')}</div>`:''}
+    ${vp.length?vp.map(p=>`<article class="snap-post"><header>${avatar()}<span>${uname()}</span></header>${tile(p,ix(p))}<div class="cap"><b>${uname()}</b> <span dir="auto">${rich(p.caption)}</span></div></article>`).join(''):'<div class="empty muted">Your posts will appear here.</div>'}
+    </div>`;
+  }
+  if(pf==='linkwork'){
+    h=`<div class="lw"><div class="lw-top"><div class="cover" style="${coverStyle()}"></div>${avatar()}
+    <div class="in"><h1>${dname()}</h1><div dir="auto">${state.headline.trim()?rich(state.headline):'<span class="muted">Your headline</span>'}</div>
+    <div style="color:#666;margin-top:4px">${state.location?`📍 <span dir="auto">${esc(state.location)}</span>`:''} ${state.languages.length?` · 🗣 ${esc(state.languages.join(', '))}`:''}</div>
+    <div class="btnrow"><span class="b1">Connect</span><span class="b2">Message</span></div></div></div>
+    <div class="lw-card"><h4>About</h4>${T(state.bio,'Your bio will appear here.')}</div>
+    ${(state.jobTitle||state.jobPlace)?`<div class="lw-card"><h4>Experience</h4><b dir="auto">${esc(state.jobTitle)}</b><div style="color:#555" dir="auto">${esc(state.jobPlace)}</div></div>`:''}
+    ${state.skills.length?`<div class="lw-card"><h4>Skills</h4>${pills(state.skills)}</div>`:''}
+    ${state.interests.length?`<div class="lw-card"><h4>Interests</h4>${pills(state.interests)}</div>`:''}
+    <div class="lw-card"><h4>Activity</h4>${vp.length?vp.map(p=>`<div class="lw-post"><div class="tilesm" style="${sceneOn(p)?'':'background:'+POSTBG[p.bg]}">${img(p,ix(p))}</div><div dir="auto">${rich(p.caption)}</div></div>`).join(''):'<span class="muted">Your posts will appear here.</span>'}</div></div>`;
+  }
+  if(pf==='gather'){
+    h=`<div class="ga"><div class="ga-top"><div class="cover" style="${coverStyle()}"></div>${avatar()}
+    <div class="in"><h1>${dname()}</h1><div style="color:#65676b">@${uname()}</div><div style="margin-top:6px">${T(state.bio,'Your bio will appear here.')}</div></div></div>
+    <div class="ga-card"><h4>Intro</h4>${state.location?`<div class="line">📍 <span dir="auto">${esc(state.location)}</span></div>`:''}
+    ${state.languages.length?`<div class="line">🗣 Speaks ${esc(state.languages.join(', '))}</div>`:''}
+    ${state.purpose?`<div class="line">🎯 ${esc(state.purpose)}</div>`:''}
+    ${state.interests.length?`<div class="line">❤ ${esc(state.interests.join(', '))}</div>`:''}</div>
+    ${state.groups.length?`<div class="ga-card"><h4>Member of</h4>${pills(state.groups)}</div>`:''}
+    ${vp.length?vp.map(p=>`<div class="ga-card ga-post"><header>${avatar()}<div><b>${dname()}</b><div style="font-size:12px;color:#65676b">Just now · 🌐</div></div></header><div dir="auto">${rich(p.caption)}</div>${tile(p,ix(p),'margin:10px -16px 0;font-size:80px;aspect-ratio:16/10')}<div class="reactions"><span>👍 Like</span><span>💬 Comment</span><span>↪ Share</span></div></div>`).join(''):'<div class="ga-card empty muted">Your posts will appear here.</div>'}</div>`;
+  }
+  if(pf==='brief'){
+    h=`<div class="br"><div class="br-top"><div class="cover" style="${coverStyle()}"></div>${avatar()}
+    <div class="in"><h1>${dname()}</h1><div class="un">@${uname()}</div><div style="margin:6px 0" >${T(state.bio,'Your bio will appear here.')}</div>
+    <div style="color:#657786">${state.location?`📍 <span dir="auto">${esc(state.location)}</span> `:''}${state.languages.length?` · 🗣 ${esc(state.languages.join(', '))}`:''}</div>
+    <div style="margin-top:6px;color:#657786"><b style="color:#1c1e21">${vp.length}</b> posts</div></div></div>
+    ${vp.length?vp.map((p,i)=>`<article class="br-post">${avatar()}<div style="min-width:0"><div>${i===0?'<div class="pin">📌 Pinned</div>':''}<b>${dname()}</b> <span class="un">@${uname()}</span></div><div dir="auto">${rich(p.caption)}</div>${tile(p,ix(p))}<div class="actionrow"><span>💬</span><span>🔁</span><span>♡</span><span>📊</span></div></div></article>`).join(''):'<div class="empty muted" style="border-top:1px solid #e6ecf0">Your posts will appear here.</div>'}</div>`;
+  }
+  const el=$('#profile');el.setAttribute('style',cssvar());el.innerHTML=h;fitProfile();
+}
+
+function fitProfile(){const el=$('#profile'),sc=$('#screen');if(!el||!sc)return;const w=sc.clientWidth;if(w>0&&w<390)el.style.zoom=(w/390).toFixed(3);else el.style.zoom=''}
+window.addEventListener('resize',fitProfile);
+
+/* ---------- evidence signals ---------- */
+const SCRIPTS=[['Latin',/\p{Script=Latin}/u],['Arabic',/\p{Script=Arabic}/u],['Cyrillic',/\p{Script=Cyrillic}/u],['Chinese characters',/\p{Script=Han}/u],['Japanese kana',/[\p{Script=Hiragana}\p{Script=Katakana}]/u],['Hangul (Korean)',/\p{Script=Hangul}/u],['Devanagari',/\p{Script=Devanagari}/u],['Greek',/\p{Script=Greek}/u],['Hebrew',/\p{Script=Hebrew}/u],['Thai',/\p{Script=Thai}/u]];
+function allText(){const s=state;return [s.name,s.bio,s.location,s.headline,s.jobTitle,s.jobPlace,...s.skills,...s.interests,...s.groups,...s.highlights,...s.languages,...s.posts.map(p=>p.caption)].join('\n')}
+function computeSignals(){
+  const t=allText(), caps=state.posts.map(p=>p.caption).join('\n')+'\n'+state.bio;
+  const emojiText=(t.match(/\p{Extended_Pictographic}/gu)||[]).length;
+  const emojiPic=(state.avatarImg?0:(/\p{Extended_Pictographic}/u.test(state.avatarEmoji)?1:0))+visPosts().filter(p=>p.emoji.trim()).length;
+  const tags=[...new Set((caps.match(/(?<![\p{L}\p{N}_&])#[\p{L}\p{N}_]+/gu)||[]).map(x=>x.toLowerCase()))];
+  const ments=[...new Set((caps.match(/(?<![\p{L}\p{N}_&])@[\p{L}\p{N}_.]+/gu)||[]))];
+  const scripts=SCRIPTS.filter(([,r])=>r.test(t)).map(x=>x[0]);
+  const words=(caps.match(/[\p{L}\p{N}’']+/gu)||[]).length;
+  return [
+    [state.languages.length,'languages listed',state.languages.join(', ')],
+    [scripts.length,'script(s) in your text (e.g. Latin, Arabic)',scripts.join(', ')],
+    [words,'words in bio and posts',''],
+    [emojiText,'emojis inside your words',''],
+    [emojiPic,'emojis used as pictures','avatar and post images'],
+    [tags.length,'different hashtags',tags.slice(0,6).join(' ')],
+    [ments.length,'@mentions',ments.slice(0,4).join(' ')],
+    [visPosts().length,'posts written',''],
+    [THEMES[state.theme][0],'theme color',PLATFORMS.find(p=>p.id===state.platform).name+' layout']
+  ];
+}
+function renderSignals(){
+  $('#signals').innerHTML=computeSignals().map(([n,l,d])=>`<div class="signal"><b>${esc(n)}</b>${esc(l)}${d?`<br><span dir="auto">${esc(d)}</span>`:''}</div>`).join('');
+}
+
+/* ---------- editor wiring ---------- */
+function mkSwatches(id,items,key,paint){
+  const box=$(id);box.innerHTML='';
+  items.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.className='sw';b.title=Array.isArray(it)?it[0]:'';b.setAttribute('aria-label',(Array.isArray(it)?it[0]:'Color '+(i+1)));paint(b,it,i);
+    b.onclick=()=>{state[key]=i;update();syncSwatches()};box.appendChild(b)});
+}
+function syncSwatches(){[['#avBgSw','avatarBg'],['#themeSw','theme'],['#coverSw','cover']].forEach(([id,k])=>$$('button',$(id)).forEach((b,i)=>b.setAttribute('aria-pressed',state[k]===i)));
+  $$('.sw[data-post]').forEach(b=>b.setAttribute('aria-pressed',state.posts[b.dataset.post].bg==b.dataset.i))}
+const chipRegs={};
+function chipInput(boxId,key,max,ph){
+  const box=$(boxId);
+  function draw(){
+    box.innerHTML='';
+    state[key].forEach((v,i)=>{const c=document.createElement('span');c.className='chip';c.innerHTML=`<span dir="auto">${esc(v)}</span>`;
+      const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove '+v);x.onclick=()=>{state[key].splice(i,1);draw();update();};c.appendChild(x);box.appendChild(c)});
+    if(state[key].length<max){const inp=document.createElement('input');inp.type='text';inp.id=boxId.slice(1).replace('Box','In');inp.placeholder=state[key].length?'':ph;inp.autocomplete='off';inp.spellcheck=false;
+      const add=()=>{const v=inp.value.replace(/,$/,'').trim();if(v&&state[key].length<max&&!state[key].includes(v)){state[key].push(v);draw();update();$(boxId+' input')?.focus()}else inp.value=''};
+      inp.onkeydown=e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();add()}else if(e.key==='Backspace'&&!inp.value&&state[key].length){state[key].pop();draw();update();$(boxId+' input')?.focus()}};
+      inp.onblur=()=>{if(inp.value.trim())add()};box.appendChild(inp)}
+  }
+  chipRegs[key]=draw;draw();
+}
+function buildEditors(){
+  // platform cards
+  const pc=$('#platformCards');pc.innerHTML='';
+  PLATFORMS.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='pcard';b.setAttribute('role','radio');b.dataset.id=p.id;
+    b.innerHTML=`<span class="em" aria-hidden="true">${p.em}</span><b>${p.name}</b><small>${p.like}</small><span>${p.focus}</span>`;
+    b.onclick=()=>{state.platform=p.id;update();syncPlatform()};pc.appendChild(b)});
+  // swatches
+  mkSwatches('#avBgSw',AVBG,'avatarBg',(b,c)=>b.style.background=c);
+  mkSwatches('#themeSw',THEMES,'theme',(b,t)=>b.style.background=t[1]);
+  mkSwatches('#coverSw',COVERS,'cover',(b,c)=>b.style.background=c[1]);
+  $('#avPalette').innerHTML=EMOJIS.map(e=>`<button type="button" aria-label="Use ${e}">${e}</button>`).join('');
+  $$('#avPalette button').forEach(b=>b.onclick=()=>{state.avatarEmoji=b.textContent;state.avatarImg='';state.avatarAI=false;$('#avEmoji').value=state.avatarEmoji;update();syncAll()});
+  // chips
+  chipInput('#langBox','languages',6,'English, Español, 한국어…');chipInput('#intBox','interests',8,'music, football…');
+  chipInput('#hlBox','highlights',5,'Travel ✈️');chipInput('#skBox','skills',8,'Excel, teamwork…');chipInput('#grBox','groups',5,'Plant Swap Club');
+  // posts
+  const sceneOpts=SCENES.list.map(k=>`<option value="${k}">${esc(SCENES.names[k])}</option>`).join('')+'<option value="emoji">Emoji tile (no image)</option>';
+  const filtOpts=[['natural','Natural'],['warm','Warm'],['cool','Cool'],['film','Faded film'],['mono','Black & white'],['vivid','Vivid']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  $('#postEditors').innerHTML=[0,1,2].map(i=>`<div class="postbox"><h3>Post ${i+1}<span class="ideatag" id="pit${i}"></span></h3>
+    <div class="postimg"><div class="thumb" id="th${i}" aria-hidden="true"></div><div class="pctl">
+      <div class="quick"><button type="button" class="btn small" data-surprise="${i}">🎲 Another post</button><button type="button" class="btn small" data-aiphoto="${i}" data-ai-only>📷 New photo</button><button type="button" class="btn small" data-noai="${i}" hidden>Use illustration</button></div>
+      <p class="hint" id="pst${i}" style="margin:6px 0 0"></p></div></div>
+    <div class="field" style="margin:10px 0"><label for="pc${i}">Caption <span class="count" id="pcc${i}"></span></label><textarea id="pc${i}" data-post="${i}" data-field="caption" spellcheck="false" autocorrect="off" maxlength="280" placeholder="Write a post, or choose an idea below. Try #hashtags, @mentions, emojis…"></textarea></div>
+    <details class="more small" id="pm${i}"><summary>Customize idea and image</summary><div class="more-in">
+    <div class="ideabar"><div class="field"><label for="pi${i}">Post idea</label><select id="pi${i}" data-idea="${i}"></select></div></div>
+      <div class="two"><div><label for="ps${i}">Image</label><select id="ps${i}" data-post="${i}" data-field="scene">${sceneOpts}</select></div>
+      <div><label for="pf${i}">Photo filter</label><select id="pf${i}" data-post="${i}" data-field="filter">${filtOpts}</select></div></div>
+      <div style="margin-top:8px"><button type="button" class="btn small" data-shuffle="${i}">🔀 New version of this illustration</button></div>
+      <div class="emobox" id="emo${i}" hidden style="margin-top:10px"><label for="pe${i}">Emoji</label><input type="text" id="pe${i}" class="emo-in" maxlength="8" data-post="${i}" data-field="emoji" autocomplete="off" style="width:90px"><div class="swatches" role="group" aria-label="Background color" style="margin-top:6px">${POSTBG.map((g,j)=>`<button type="button" class="sw" data-post="${i}" data-i="${j}" aria-label="Background ${j+1}" style="background:${g}"></button>`).join('')}</div></div>
+    </div></details></div>`).join('');
+  $$('.sw[data-post]').forEach(b=>b.onclick=()=>{state.posts[b.dataset.post].bg=+b.dataset.i;update();syncSwatches()});
+  $$('[data-post][data-field]').forEach(inp=>inp.addEventListener('input',()=>{state.posts[inp.dataset.post][inp.dataset.field]=inp.value;update()}));
+  $$('[data-shuffle]').forEach(b=>b.onclick=()=>{const p=state.posts[b.dataset.shuffle];p.seed=1+Math.floor(Math.random()*999999);p.photo='';update()});
+  $$('[data-aiphoto]').forEach(b=>b.onclick=()=>aiPhotoFor(+b.dataset.aiphoto));
+  $$('[data-noai]').forEach(b=>b.onclick=()=>{const p=state.posts[+b.dataset.noai];p.photo='';update()});
+  $$('[data-idea]').forEach(sel=>sel.addEventListener('change',()=>{if(sel.value)applyIdea(+sel.dataset.idea,sel.value)}));
+  $$('[data-surprise]').forEach(b=>b.onclick=()=>applyIdea(+b.dataset.surprise,null));
+  buildLab();buildIdeaOptions();
+  // generic binds
+  $$('[data-bind]').forEach(inp=>inp.addEventListener('input',()=>{state[inp.dataset.bind]=inp.value;if(inp.dataset.bind==='avatarEmoji')state.avatarImg='';state.avatarAI=false;update()}));
+  // uploads (read locally, resized)
+  fileToData('#avFile','avatarImg',256,'#avClear');fileToData('#coverFile','coverImg',900,'#coverClear');
+  // audience tabs
+  $('#audTabs').innerHTML=AUDIENCES.map((a,i)=>`<button type="button" role="tab" id="at${i}" aria-controls="ap${i}" aria-selected="${i===lens}" tabindex="${i===lens?0:-1}">${a.label}</button>`).join('');
+  $('#audPanels').innerHTML=AUDIENCES.map((a,i)=>`<div class="tabpanel" role="tabpanel" id="ap${i}" aria-labelledby="at${i}" ${i===lens?'':'hidden'}>
+    <p>Look at the preview as <b>${a.short}</b>. Ask yourself:</p><ul>${a.prompts.map(p=>`<li>${p}</li>`).join('')}</ul>
+    <label for="n_aud_${a.id}">How might ${a.short} read this profile?</label><textarea id="n_aud_${a.id}" data-note="aud_${a.id}" spellcheck="false" placeholder="Write your ideas here…"></textarea></div>`).join('');
+  $$('#audTabs button').forEach((b,i)=>{b.onclick=()=>setLens(i);b.onkeydown=e=>{if(e.key==='ArrowRight')setLens((i+1)%4,true);if(e.key==='ArrowLeft')setLens((i+3)%4,true)}});
+  $('#designQs').innerHTML=DESIGN_QS.map(([k,t,q])=>`<div class="qcard"><div class="tagline">${t}</div><label for="n_${k}">${q}</label><textarea id="n_${k}" data-note="${k}" spellcheck="false"></textarea></div>`).join('');
+  $('#bigQs').innerHTML=BIG_QS.map(([k,q])=>`<div class="qcard"><label for="n_${k}">${q}</label><textarea id="n_${k}" data-note="${k}" spellcheck="false"></textarea></div>`).join('');
+  $$('[data-note]').forEach(t=>t.addEventListener('input',()=>{state.notes[t.dataset.note]=t.value;save()}));
+}
+function setLens(i,focus){lens=i;$$('#audTabs button').forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1;if(focus&&j===i)b.focus()});$$('#audPanels .tabpanel').forEach((p,j)=>p.hidden=j!==i);renderLens()}
+function renderLens(){const l=$('#lens');if(state.step===3){const a=AUDIENCES[lens];l.hidden=false;l.innerHTML=`Viewing as: <b>${a.short}</b>. What do they notice first?`}else l.hidden=true}
+function fileToData(sel,key,max,clearSel){
+  const inp=$(sel),clr=$(clearSel);
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+    img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      state[key]=c.toDataURL('image/jpeg',.85);if(key==='avatarImg')state.avatarAI=false;URL.revokeObjectURL(url);update();syncAll()};
+    img.onerror=()=>{URL.revokeObjectURL(url);flash('That file could not be read as an image.')};img.src=url};
+  clr.onclick=()=>{state[key]='';if(key==='avatarImg')state.avatarAI=false;inp.value='';update();syncAll()};
+}
+
+/* ---------- sync UI from state ---------- */
+/* ---------- Persona Lab ---------- */
+const ideaArch=()=>state.archId||(state.persona&&state.persona.arch)||'';
+function curLangs(){if(state.persona&&state.persona.langs)return state.persona.langs;const o=[];[state.lab.l1,state.lab.l2].forEach(v=>{if(v&&v!=='auto'&&v!=='none'&&!o.includes(v))o.push(v)});return o}
+function curMix(){if(state.persona)return state.persona.mix;return state.lab.mix==='auto'?undefined:+state.lab.mix}
+function buildLab(){
+  const g=$('#archGrid');g.innerHTML='';
+  [{id:'',label:'Surprise me',icon:'🎲',inspired:'Inspired by a random voice'}].concat(GEN.archetypes).forEach(a=>{
+    const b=document.createElement('button');b.type='button';b.className='arch';b.setAttribute('role','radio');b.dataset.id=a.id;
+    b.innerHTML=`<span class="ic" aria-hidden="true">${a.icon}</span><b>${esc(a.label)}</b><small>${esc(a.inspired.replace(/^Inspired by /,''))}</small>`;
+    b.onclick=()=>{state.archId=a.id;syncLab();buildIdeaOptions();save()};g.appendChild(b)});
+  $('#regionSel').innerHTML='<option value="any">Surprise me</option>'+GEN.regions.map(r=>`<option value="${r.id}">${esc(r.label)}</option>`).join('');
+  const lo=GEN.langs.map(l=>`<option value="${l.code}">${esc(l.name)} (${l.en})</option>`).join('');
+  $('#lang1').innerHTML='<option value="auto">Automatic (follows the background)</option><option value="none">English only</option>'+lo;
+  $('#lang2').innerHTML='<option value="none">None</option><option value="auto">Automatic</option>'+lo;
+  [['lang1','l1'],['lang2','l2'],['mixLvl','mix'],['regionSel','region'],['genderSel','gender']].forEach(([id,k])=>$('#'+id).onchange=e=>{state.lab[k]=e.target.value;save()});
+  $('#matchPlat').onchange=e=>{state.lab.match=e.target.checked;save()};
+  $('#aiPhotos').onchange=e=>{state.lab.ai=e.target.checked;save()};
+  const on=AIIMG.enabled();
+  $('#aiPhotos').disabled=!on;
+  $('#aiNote').textContent=on?`When this is on, a short description made only from the menu choices above (never anything you type) is sent to ${(window.DIS_CONFIG||{}).serviceName||'an image service'}, which can see your internet address. Photos can take a minute or more, and the service may be busy. Illustrations stay as a backup. Everything else stays on your device.`:'AI photos are turned off on this site. The tool uses its own illustrations instead.';
+  $('#btnGen').onclick=genPersona;
+  $('#btnClearPersona').onclick=()=>{AIIMG.cancel();busy.clear();state.persona=null;state.archId='';renderDossier();syncLab();buildIdeaOptions();syncModes();update();save();$('#genMsg').textContent='Persona cleared. Your profile fields stay.'};
+}
+function syncLab(){$$('.arch').forEach(b=>b.setAttribute('aria-checked',b.dataset.id===state.archId));$('#lang1').value=state.lab.l1;$('#lang2').value=state.lab.l2;$('#mixLvl').value=state.lab.mix;$('#matchPlat').checked=!!state.lab.match;$('#regionSel').value=state.lab.region;$('#genderSel').value=state.lab.gender;$('#aiPhotos').checked=!!state.lab.ai&&AIIMG.enabled()}
+function syncModes(){const scratch=!state.persona;$('#designMore').open=scratch;[0,1,2].forEach(i=>$('#pm'+i).open=scratch);
+  $('#postHint').innerHTML=scratch?'Write up to three posts, or pick a <b>post idea</b> and let the tool suggest a caption and an image. Use #hashtags, @mentions, emojis, and any languages.':'These posts are written the way people like this persona often write. Edit a caption, ask for <b>another post</b>, or open <b>Customize</b> to change the idea or image.'}
+function buildIdeaOptions(){
+  const cur=ideaArch(),grp=a=>`<optgroup label="${esc(a.icon+' '+a.label)}">${a.ideas.map((t,i)=>`<option value="${a.id}:${i}">${esc(t)}</option>`).join('')}</optgroup>`;
+  const list=GEN.archetypes.slice().sort((x,y)=>(y.id===cur)-(x.id===cur));
+  const html='<option value="">Choose an idea…</option>'+list.map(grp).join('');
+  $$('[data-idea]').forEach(sel=>sel.innerHTML=html);
+}
+function addPhrases(list){const d=state.persona;if(!d||!list)return;d.phrases=d.phrases||[];list.forEach(p=>{if(!d.phrases.some(x=>x[0]===p[0]))d.phrases.push(p)})}
+const aiOn=()=>!!(state.lab.ai&&AIIMG.enabled()&&state.persona&&state.persona.gender);
+const busy=new Set();
+const rnd=()=>1+Math.floor(Math.random()*999999);
+function jobFor(key){const d=state.persona;
+  if(key==='av')return{key,prompt:AIIMG.portraitPrompt(d),size:(window.DIS_CONFIG||{}).portraitSize||512,seed:(d.seed||1)%900000+1};
+  const i=+key.slice(1),p=state.posts[i];return{key,prompt:AIIMG.postPrompt(d,p),size:(window.DIS_CONFIG||{}).postSize||640,seed:((d.seed||1)+p.seed*7+i)%900000+1}}
+function runAI(keys,label){
+  if(!aiOn())return;AIIMG.cancel();busy.clear();keys.forEach(k=>busy.add(k));renderThumbs();
+  const jobs=keys.map(jobFor),n=jobs.length;let c=0;const msg=$('#genMsg');
+  AIIMG.run(jobs,{
+    start:()=>{c++;msg.textContent=`Making AI photo ${c} of ${n}… (this can take a minute)`},
+    done:(j,src)=>{busy.delete(j.key);if(j.key==='av'){state.avatarImg=src;state.avatarAI=true}else state.posts[+j.key.slice(1)].photo=src;update()},
+    fail:j=>{busy.delete(j.key);renderThumbs()},
+    end:(ok,bad)=>{busy.clear();renderThumbs();msg.textContent=bad?(ok?`${ok} photo(s) ready; ${bad} could not be made, so illustrations are used there. Try “New photo” later.`:'The photo service is busy or offline right now, so the tool kept its illustrations. Try “New photo” again later.'):'AI photos ready. These people do not exist.'}});
+}
+function aiPhotoFor(i){
+  if(!state.persona){flash('Generate a persona first, then ask for a photo.');return}
+  if(!state.lab.ai||!AIIMG.enabled()){flash('AI photos are off. Turn them on in the Persona Lab (step 2).');return}
+  state.posts[i].seed=rnd();state.posts[i].photo='';update();runAI(['p'+i]);
+}
+function applyIdea(i,val){
+  let arch=ideaArch(),idx=null;
+  if(val){const t=val.split(':');arch=t[0];idx=+t[1]}
+  if(!arch)arch=GEN.archetypes[Math.floor(Math.random()*GEN.archetypes.length)].id;
+  const d=state.persona;
+  const np=GEN.post(arch,idx,{region:d&&d.region,langs:curLangs(),mix:curMix(),name:state.name,first:(state.name||'').split(' ')[0],city:(d&&d.city)||state.location,job:state.jobTitle});
+  Object.assign(state.posts[i],{caption:np.caption,scene:np.scene,seed:np.seed,filter:np.filter,idea:np.idea,emoji:np.emoji,bg:np.bg,photo:'',person:!!np.person});
+  addPhrases(np.phrases);syncAll();update();renderDossier();
+  if(aiOn())runAI(['p'+i]);
+}
+function genPersona(){
+  AIIMG.cancel();busy.clear();const L=state.lab;
+  const res=GEN.generate({arch:state.archId||'random',region:L.region,gender:L.gender,lang1:L.l1,lang2:L.l2,mix:L.mix});
+  Object.assign(state,res.patch);
+  state.posts=res.patch.posts.map((p,i)=>Object.assign({},fresh().posts[i],p,{photo:''}));
+  state.persona=res.persona;state.avatarImg='';state.avatarAI=false;state.coverImg='';
+  if(L.match)state.platform=res.platform;
+  syncAll();syncModes();update();renderDossier();buildIdeaOptions();
+  $('#genMsg').textContent=`Created ${res.patch.name} (${res.persona.label}, ${res.persona.regionLabel}). Check the preview, then edit anything you like.`;
+  if(aiOn())runAI(['av','p0','p1','p2']);
+}
+function dossierHTML(){
+  const d=state.persona;if(!d)return '';
+  const nm=(state.name||'').trim()||'Your persona';
+  return `<article class="dossier"><header><span class="dav" aria-hidden="true">${esc(d.icon)}</span><div><h3 dir="auto">${esc(nm)}</h3><div class="hint">${esc(d.label)} · ${esc(d.regionLabel||'')} · ${esc(d.age)} years old · ${esc(d.city)} · ${esc(d.job)}</div></div></header>
+  <p>${esc(d.story)}</p>
+  <dl><dt>Personality</dt><dd>${d.traits.map(t=>`<span class="tagchip">${esc(t)}</span>`).join('')}</dd><dt>Goal</dt><dd>${esc(d.goal)}</dd><dt>A typical day</dt><dd>${esc(d.routine)}</dd><dt>Never posts</dt><dd>${esc(d.never)}</dd></dl>
+  <h4>How this voice is written</h4><ul>${d.voice.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>
+  <h4>Words and phrases to know</h4><table><tbody>${d.gloss.map(g=>`<tr><td><b>${esc(g[0])}</b></td><td>${esc(g[1])}</td></tr>`).join('')}${(d.phrases||[]).map(p=>`<tr><td dir="auto"><b>${esc(p[0])}</b></td><td>${esc(p[1])}: ${esc(p[2])}</td></tr>`).join('')}</tbody></table>
+  ${state.avatarAI&&window.AIIMG?`<h4>How the photo was described</h4><p class="hint">The AI received only this text: “${esc(AIIMG.portraitPrompt(d))}”. Notice which details came from the menu choices.</p>`:''}<h4>Think about</h4><ul>${d.hooks.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
+  <p class="hint" style="margin-bottom:0">${esc(d.inspired)}. This persona is fictional. Language examples are for learning; ask a speaker if you want to use them in real life.</p></article>`;
+}
+function renderDossier(){const h=dossierHTML();$('#dossier').innerHTML=h;$('#dossier4').innerHTML=h;$('#dossierWrap4').hidden=!h}
+function renderThumbs(){const aiAvail=!!(state.persona&&state.lab.ai&&AIIMG.enabled());state.posts.forEach((p,i)=>{const t=$('#th'+i);if(!t)return;const on=sceneOn(p);
+  t.style.background=on?'':POSTBG[p.bg];t.classList.toggle('busy',busy.has('p'+i));
+  t.innerHTML=p.photo?`<img src="${esc(p.photo)}" alt="">`:on?SCENES.render(p.scene,p.seed,p.filter,'t'+i):`<span>${esc(p.emoji)}</span>`;
+  $('#emo'+i).hidden=on;$('#pit'+i).textContent=p.idea||'';
+  const ab=document.querySelector(`[data-aiphoto="${i}"]`),nb=document.querySelector(`[data-noai="${i}"]`);
+  if(ab)ab.hidden=!aiAvail;if(nb)nb.hidden=!p.photo;
+  $('#pst'+i).textContent=p.photo?'AI-generated image (fictional)':(busy.has('p'+i)?'Making the photo…':'')})}
+
+function syncPlatform(){$$('.pcard').forEach(b=>b.setAttribute('aria-checked',b.dataset.id===state.platform));
+  $$('[data-extra]').forEach(f=>f.hidden=f.dataset.extra!==state.platform);
+  $('#coverField').hidden=state.platform==='snapshot'}
+function syncAll(){
+  $$('[data-bind]').forEach(i=>i.value=state[i.dataset.bind]??'');
+  $$('[data-post][data-field]').forEach(i=>i.value=state.posts[i.dataset.post][i.dataset.field]||'');
+  $$('[data-note]').forEach(t=>t.value=state.notes[t.dataset.note]||'');
+  Object.values(chipRegs).forEach(f=>f());
+  $('#avClear').hidden=!state.avatarImg;$('#coverClear').hidden=!state.coverImg;
+  syncPlatform();syncSwatches();counters();syncLab();renderDossier();renderThumbs();
+}
+function counters(){$('#bioCount').textContent=`${state.bio.length}/220`;state.posts.forEach((p,i)=>$('#pcc'+i).textContent=`${p.caption.length}/280`)}
+function update(){save();const at=$('#aiTag');if(at)at.hidden=!hasAI();renderProfile();renderSignals();renderThumbs();counters();$('#avClear').hidden=!state.avatarImg;$('#coverClear').hidden=!state.coverImg}
+
+/* ---------- steps ---------- */
+const STEPS=['Platform','Persona','Design','Audience & reflect','Export'];
+function buildStepper(){$('#stepper').innerHTML=STEPS.map((s,i)=>`<li><button type="button" data-go="${i}"><span class="n">${i+1}</span>${s}</button></li>`).join('');
+  $$('#stepper button').forEach(b=>b.onclick=()=>go(+b.dataset.go))}
+function go(i){state.step=Math.max(0,Math.min(4,i));save();
+  $$('.step').forEach(s=>s.hidden=+s.dataset.step!==state.step);
+  $$('#stepper button').forEach((b,j)=>j===state.step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+  $('#btnBack').style.visibility=state.step===0?'hidden':'visible';$('#btnNext').style.visibility=state.step===4?'hidden':'visible';
+  renderLens();if(state.step===3)renderSignals();
+  document.body.classList.remove('show-preview');$('#tabEdit').setAttribute('aria-pressed',true);$('#tabView').setAttribute('aria-pressed',false);
+  window.scrollTo({top:0});}
+
+/* ---------- export ---------- */
+function flash(m){const s=$('#status');s.textContent=m;setTimeout(()=>{if(s.textContent===m)s.textContent=''},6000)}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const fname=()=>(state.username||'profile').replace(/[^\p{L}\p{N}_-]+/gu,'-')||'profile';
+async function exportPNG(){
+  try{
+    const clone=$('#profile').cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
+    clone.style.zoom='1';clone.style.width='390px';
+    let skipped=0;clone.querySelectorAll('img').forEach(im=>{if(/^https?:/.test(im.getAttribute('src')||'')){skipped++;const d=document.createElement('div');d.style.cssText='width:100%;height:100%;background:#d9dde3;display:grid;place-items:center;color:#667;font-size:12px;text-align:center';d.textContent='AI photo (use Save as PDF)';im.replaceWith(d)}});
+    const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-10000px;top:0;width:390px';
+    holder.appendChild(clone);document.body.appendChild(holder);
+    const w=390,h=clone.offsetHeight;holder.remove();
+    if(!h)throw new Error('empty');
+    const css=$('#appcss').textContent.replace(/\]\]>/g,'')+'\n#profile{zoom:1!important;width:390px!important}';
+    const xml=new XMLSerializer().serializeToString(clone);
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[${css}]]></style>${xml}</div></foreignObject></svg>`;
+    const img=new Image();img.decoding='sync';
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+    const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(2,2);x.drawImage(img,0,0);
+    // trim empty white rows at the bottom (keep a small margin)
+    try{const d=x.getImageData(0,0,c.width,c.height).data;let last=c.height-1;
+      rows:for(;last>0;last--){for(let i=0;i<c.width;i+=3){const o=(last*c.width+i)*4;if(d[o]<250||d[o+1]<250||d[o+2]<250)break rows}}
+      const keep=Math.min(c.height,last+24);
+      if(keep<c.height-8){const t=document.createElement('canvas');t.width=c.width;t.height=keep;t.getContext('2d').drawImage(c,0,0);c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0)}}catch(e){}
+    const blob=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png'));
+    download(blob,`${fname()}-profile.png`);flash(skipped?'Image downloaded, but this browser could not embed the AI photos. Use “Save profile + notes as PDF” to include them.':'Image downloaded.');
+  }catch(e){flash('Your browser could not make the image. Use “Save profile + notes as PDF” instead, or take a screenshot of the preview.')}
+}
+function personaPrint(){const d=state.persona;if(!d)return '';
+  const rows=d.gloss.map(g=>esc(g[0])+' = '+esc(g[1])).concat((d.phrases||[]).map(p=>esc(p[0])+' ('+esc(p[1])+') = '+esc(p[2]))).join('<br>');
+  return `<h2>Persona</h2><div class="pr-q"><b>${esc(state.name)} · ${esc(d.label)} · ${esc(d.age)} · ${esc(d.city)}</b>${esc(d.story)}</div><div class="pr-q"><b>How this voice is written</b>${d.voice.map(v=>'• '+esc(v)).join('<br>')}</div><div class="pr-q"><b>Words and phrases</b>${rows}</div>`}
+function printSheet(){
+  const el=$('#profile').cloneNode(true);el.removeAttribute('id');el.id='profile';el.style.zoom='';el.innerHTML=el.innerHTML.replace(/(id="|url\(#)g-/g,'$1g-pr-');
+  const notes=[...AUDIENCES.map(a=>['aud_'+a.id,'Audience: '+a.label,'How might '+a.short+' read this profile?']),...DESIGN_QS.map(([k,t,q])=>[k,t,q]),...BIG_QS.map(([k,q])=>[k,'Big picture',q])];
+  const qa=notes.filter(([k])=>(state.notes[k]||'').trim()).map(([k,t,q])=>`<div class="pr-q"><b>${esc(t)}: ${esc(q)}</b><span dir="auto">${esc(state.notes[k]).replace(/\n/g,'<br>')}</span></div>`).join('')||'<p>(No notes written yet.)</p>';
+  const sig=computeSignals().map(([n,l,d])=>`<li>${esc(n)} ${esc(l)}${d?` (${esc(d)})`:''}</li>`).join('');
+  const pa=$('#printArea');pa.innerHTML=`<h1>Digital Identity Studio</h1><p>Fictional profile · ${esc(PLATFORMS.find(p=>p.id===state.platform).name)} · ${esc(state.name||'Unnamed persona')}${hasAI()?' · Photos are AI-generated and show fictional people.':''}</p><div class="pr-grid"><div id="prProfile"></div><div>${personaPrint()}<h2>My notes</h2>${qa}<h2>Evidence</h2><ul>${sig}</ul></div></div>`;
+  $('#prProfile').appendChild(el);
+  // avoid duplicate id during print
+  const live=$('.screen #profile');live.id='profile-live';
+  const done=()=>{live.id='profile';pa.innerHTML='';window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);window.print();
+}
+function saveFile(){download(new Blob([JSON.stringify(state,null,1)],{type:'application/json'}),`${fname()}-digital-identity.json`);flash('Saved. Keep the file to continue later.')}
+function loadFile(f){const r=new FileReader();r.onload=()=>{try{state=merge(JSON.parse(r.result));syncAll();syncModes();update();go(state.step);flash('Work opened.')}catch(e){flash('That file could not be opened.')}};r.readAsText(f)}
+
+/* ---------- init ---------- */
+load();buildStepper();buildEditors();syncAll();syncModes();update();renderProfile();renderSignals();go(state.step);
+$('#btnNext').onclick=()=>go(state.step+1);$('#btnBack').onclick=()=>go(state.step-1);
+$('#btnAbout').onclick=()=>$('#about').showModal();
+$('#tabEdit').onclick=()=>{document.body.classList.remove('show-preview');$('#tabEdit').setAttribute('aria-pressed',true);$('#tabView').setAttribute('aria-pressed',false)};
+$('#tabView').onclick=()=>{document.body.classList.add('show-preview');fitProfile();$('#tabEdit').setAttribute('aria-pressed',false);$('#tabView').setAttribute('aria-pressed',true);window.scrollTo({top:0})};
+$('#btnPng').onclick=exportPNG;$('#btnPdf').onclick=printSheet;$('#btnSave').onclick=saveFile;
+$('#btnLoad').onclick=()=>$('#loadFile').click();$('#loadFile').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0]);e.target.value=''};
+$('#btnReset').onclick=()=>{if(confirm('Delete your work from this browser?')){AIIMG.cancel();busy.clear();state=fresh();try{localStorage.removeItem(STORE)}catch(e){}syncAll();syncModes();update();go(0)}};
+</script>
+</body>
+</html>
