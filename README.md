@@ -8,7 +8,7 @@ Designed for the *Digital Self-Presentation* module (first-year ESL writing, B1�
 - **Persona Lab**: 17 fictional *types of online voices* (competitive gamer, pop performer, lifestyle influencer, football star, tech founder, professional networker, food creator, travel vlogger, fandom account, study-with-me student, poet, fitness coach, meme page, community organizer, indie musician, local news reporter, academic researcher). One click creates a detailed persona: story, personality, goals, daily routine, a bio and three posts, all in that voice.
 - **Voice engine**: gamer slang (gg, clutch, ngl), influencer-style multilingual captions, formal news style, hedged academic style, and more. Each persona comes with a "How this voice is written" explanation and a glossary.
 - **Language mixing**: choose up to two extra languages (Spanish, Turkish, Korean, Japanese, Arabic, French, Portuguese, Chinese, Hindi) and a mixing level from none to everywhere. Phrases used are listed with their meanings.
-- **Post ideas + generated images**: every post has an idea (e.g. "Clutch moment", "GRWM morning", "Match day"), a suggested caption, and an original photo-style image drawn in the browser (19 scene types, 6 photo filters) or an AI photo.
+- **Post ideas + generated images**: every post has an idea (e.g. "Clutch moment", "GRWM morning", "Match day"), a suggested caption, and an original photo-style image drawn in the browser (19 scene types, 6 photo filters) or an AI photo (made by Cloudflare Workers AI).
 - **Not real people**: archetypes describe how *kinds* of public figures communicate. No real names, photos, likenesses or invented quotes are used.
 
 ## New in v3: voice + background + AI photos
@@ -17,16 +17,28 @@ Designed for the *Digital Self-Presentation* module (first-year ESL writing, B1�
 - **Simpler Step 3**: persona users see ready-made posts with *Another post* and *New photo* buttons. Full customization (scene, filter, avatar, colors, cover) sits in collapsed "Customize" sections, open by default only when a profile is built from scratch.
 - Posts reflect *patterns*, not facts about a culture; students are prompted to treat them as hypotheses.
 
-## AI photo settings (`config.js`)
-Photos come from a free, key-less image service (default: Pollinations). Such services can be slow (up to a minute), rate-limited, add watermarks, start requiring keys, or disappear. If a request fails the tool keeps its built-in illustrations, so the activity never breaks.
-- To **turn AI photos off** for everyone: set `imageUrl:''` in `config.js`.
-- To **use another service** (or your own key/proxy): change `imageUrl`. Tokens: `{prompt}`, `{w}`, `{h}`, `{seed}`.
-- Privacy: when AI photos are on, a short menu-based description (no student text) is sent to the service, which can see the visitor's IP address. The About dialog says so. The rest stays on the device.
-- PNG export embeds photos only if the service allows it (CORS). Otherwise use *Save as PDF*, which includes them.
-- Please test on the live site before class; the service's behavior could not be checked from the build environment.
+## AI photos: how they work
+Photos are made by **Cloudflare Workers AI** (the free FLUX.1 schnell model) through a small relay run for this class: a *Cloudflare Worker* at `dis-images.aibu-serdarsen.workers.dev`. No third-party image service such as Pollinations is used, and no API key is needed.
+
+How a photo is made: the student's browser sends a short description built only from the menus (for example "Korean woman aged 28, community organizer, in a community garden") to the Worker. The Worker passes it to Workers AI and sends the picture back. Photos usually take a few seconds. If anything fails, the tool keeps its built-in illustrations, so the activity never breaks.
+
+### Settings (`config.js`)
+- `imageUrl` is the Worker address with two tokens: `https://dis-images.aibu-serdarsen.workers.dev/?prompt={prompt}&seed={seed}`. Keep the quote marks exactly as they are: a missing quote stops the whole file from working and the site silently falls back to illustrations.
+- To **turn AI photos off** for everyone: set `imageUrl:''`.
+- Privacy: when AI photos are on, only the menu-based description (never student text) is sent to Cloudflare, which can see the visitor's IP address. The About dialog says so. Everything else stays on the device.
+- PNG export includes the photos, because the Worker allows it (CORS).
+
+### What is `worker.js`?
+`worker.js` is a **copy** of the code that runs on Cloudflare. It is kept here for reference and safekeeping. GitHub Pages does not run it, and it contains no passwords or keys, so it does no harm in this repo. You only need it again if you ever rebuild the Worker:
+1. In the Cloudflare dashboard, go to **Workers & Pages → Create → Worker**, name it `dis-images`, and click **Deploy**.
+2. Click **Edit code**, replace everything with the contents of `worker.js`, and click **Deploy**.
+3. Go to **Settings → Bindings → Add → Workers AI**, set the variable name to `AI`, and deploy again.
+4. Put the Worker address in `config.js` as shown above.
+
+Optional: in `worker.js`, set `ALLOWED` to your site address (for example `"https://serusu99.github.io"`) so other websites cannot use your Worker's free daily quota.
 
 ## Files
-`index.html` (app), `config.js` (AI photo settings), `scenes.js` (illustrations), `data.js` (voices, regions, phrasebook), `images.js` (photo prompts and loader). Keep all together in one folder.
+`index.html` (app), `config.js` (AI photo settings), `scenes.js` (illustrations), `data.js` (voices, regions, phrasebook), `images.js` (photo prompts and loader). Keep these together in one folder. `worker.js` is the Cloudflare Worker code (reference copy; it runs on Cloudflare, not on GitHub Pages).
 
 ## Features
 - Four original, platform-inspired layouts: Snapshot (photo sharing), Linkwork (professional), Gather (community), Brief (short posts)
@@ -45,7 +57,7 @@ No build step, no dependencies. Double-click `index.html` to run it locally.
 ## Put it online for free (GitHub Pages)
 1. Create a free account at github.com.
 2. Click **New repository**, name it `digital-identity-studio`, set it to **Public**, and create it.
-3. Click **Add file → Upload files**, drag in `index.html`, `config.js`, `scenes.js`, `data.js`, `images.js` and `README.md`, and click **Commit changes**.
+3. Click **Add file → Upload files**, drag in `index.html`, `config.js`, `scenes.js`, `data.js`, `images.js`, `worker.js` and `README.md`, and click **Commit changes**.
 4. Go to **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, and click **Save**.
 5. After 1–2 minutes your site is live at `https://YOUR-USERNAME.github.io/digital-identity-studio/`.
 
