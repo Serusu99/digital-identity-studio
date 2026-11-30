@@ -35,7 +35,7 @@ How a photo is made: the student's browser sends a short description built only 
 3. Go to **Settings → Bindings → Add → Workers AI**, set the variable name to `AI`, and deploy again.
 4. Put the Worker address in `config.js` as shown above.
 
-Optional: in `worker.js`, set `ALLOWED` to your site address (for example `"https://serusu99.github.io"`) so other websites cannot use your Worker's free daily quota.
+**Site lock:** `worker.js` sets `ALLOWED = "https://serusu99.github.io"`, so only this site can use the Worker and its free daily quota. Other websites get "forbidden". If the site moves to another address, change `ALLOWED` (or set it to `""` to allow any site) and deploy the Worker again. Because of the lock, AI photos do not work when `index.html` is opened from your own computer; the tool uses its illustrations there instead.
 
 ## Files
 `index.html` (app), `config.js` (AI photo settings), `scenes.js` (illustrations), `data.js` (voices, regions, phrasebook), `images.js` (photo prompts and loader). Keep these together in one folder. `worker.js` is the Cloudflare Worker code (reference copy; it runs on Cloudflare, not on GitHub Pages).
@@ -52,7 +52,7 @@ Optional: in `worker.js`, set `ALLOWED` to your site address (for example `"http
 No accounts, no server, no tracking, no analytics. Everything runs in the student's browser; the only external request is the optional AI photo call described above. Work is saved only in that browser (localStorage) and can be deleted with **Start over**. Uploaded pictures are resized and never leave the device.
 
 ## Running it
-No build step, no dependencies. Double-click `index.html` to run it locally.
+No build step, no dependencies. Double-click `index.html` to run it locally (with illustrations instead of AI photos; see *Site lock* above).
 
 ## Put it online for free (GitHub Pages)
 1. Create a free account at github.com.

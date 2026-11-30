@@ -1,7 +1,7 @@
 // Cloudflare Worker: relays image prompts to Cloudflare's free Workers AI (FLUX.1 schnell).
 // No API key is needed; the AI binding (named "AI") is added in the Cloudflare dashboard.
 // Optional: put your site's address in ALLOWED (e.g. "https://yourname.github.io") so only your site can use it.
-const ALLOWED = "";               // "" = allow any site
+const ALLOWED = "https://serusu99.github.io";   // only this site may use the Worker ("" = allow any site)
 const MAX_PROMPT = 700;
 export default {
   async fetch(req, env, ctx) {
