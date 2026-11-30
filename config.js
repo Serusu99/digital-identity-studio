@@ -9,7 +9,7 @@ window.DIS_CONFIG={
   // Paste your Cloudflare Worker address here, keeping the two tokens, e.g.
   // 'https://dis-images.YOURNAME.workers.dev/?prompt={prompt}&seed={seed}'
   // While this is empty, the tool uses its built-in illustrations.
-  imageUrl:'https://dis-images.aibu-serdarsen.workers.dev/',/?prompt={prompt}&seed={seed}
+  imageUrl:'https://dis-images.aibu-serdarsen.workers.dev/?prompt={prompt}&seed={seed}',
   serviceName:'Cloudflare Workers AI (free image service run by this class)',
   portraitSize:512,
   postSize:640,
